@@ -1,0 +1,71 @@
+---
+name: foxy-json-transaction-config
+---
+# Data type mapping for Foxy JSON webhook data
+# Field names map from Foxy Hypermedia API to internal ArrayData structure
+Dynamic\Foxy\Parser\Foxy\JsonTransaction:
+  transaction_mapping:
+    id: 'int'
+    store_id: 'int'
+    is_test: 'bool'
+    transaction_date: 'string'
+    customer_id: 'int'
+    customer_first_name: 'string'
+    customer_last_name: 'string'
+    customer_company: 'string'
+    customer_address1: 'string'
+    customer_address2: 'string'
+    customer_city: 'string'
+    customer_state: 'string'
+    customer_postal_code: 'string'
+    customer_country: 'string'
+    customer_phone: 'string'
+    customer_email: 'string'
+    shipping_first_name: 'string'
+    shipping_last_name: 'string'
+    shipping_company: 'string'
+    shipping_address1: 'string'
+    shipping_address2: 'string'
+    shipping_city: 'string'
+    shipping_state: 'string'
+    shipping_postal_code: 'string'
+    shipping_country: 'string'
+    shipping_phone: 'string'
+    product_total: 'float'
+    tax_total: 'float'
+    shipping_total: 'float'
+    order_total: 'float'
+    receipt_url: 'string'
+    status: 'string'
+    customer_password: 'string'
+    customer_password_salt: 'string'
+    customer_password_hash: 'string'
+
+  discounts_mapping:
+    code: 'string'
+    name: 'string'
+    amount: 'float'
+    display: 'string'
+
+  custom_fields_mapping:
+    name: 'string'
+    value: 'string'
+    is_hidden: 'bool'
+
+  transaction_detail_mapping:
+    name: 'string'
+    quantity: 'int'
+    weight: 'float'
+    price: 'float'
+    code: 'string'
+    parent_code: 'string'
+    image: 'string'
+    url: 'string'
+    category_code: 'string'
+    delivery_type: 'string'
+
+  transaction_detail_option_mapping:
+    name: 'string'
+    value: 'string'
+    price_mod: 'float'
+    weight_mod: 'float'
