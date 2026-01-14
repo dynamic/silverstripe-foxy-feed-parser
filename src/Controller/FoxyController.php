@@ -8,36 +8,25 @@ use SilverStripe\Control\HTTPRequest;
 use SilverStripe\ORM\ValidationException;
 
 /**
- * Class FoxyController
- * @package Dynamic\Foxy\Parser\Controller
+ * Controller to receive and process Foxy.io data feed requests.
  */
 class FoxyController extends Controller
 {
-    /**
-     *
-     */
     public const URLSEGMENT = 'foxy';
 
-    /**
-     * @var array
-     */
-    private static $allowed_actions = [
+    private static array $allowed_actions = [
         'index',
     ];
 
-    /**
-     * @return string
-     */
-    public function getURLSegment()
+    public function getURLSegment(): string
     {
         return self::URLSEGMENT;
     }
 
     /**
-     * @return string
      * @throws ValidationException
      */
-    public function index()
+    public function index(): string
     {
         $request = $this->getRequest();
         if ($request->postVar('FoxyData') || $request->postVar('FoxySubscriptionData')) {
@@ -50,12 +39,11 @@ class FoxyController extends Controller
     }
 
     /**
-     * Process a request after a transaction is completed via Foxy
+     * Process a request after a transaction is completed via Foxy.
      *
-     * @param HTTPRequest $request
      * @throws ValidationException
      */
-    protected function processFoxyRequest(HTTPRequest $request)
+    protected function processFoxyRequest(HTTPRequest $request): void
     {
         $encryptedData = $request->postVar('FoxyData')
             ? urldecode($request->postVar('FoxyData'))
@@ -68,13 +56,11 @@ class FoxyController extends Controller
     }
 
     /**
-     * Parse the XML data feed from Foxy to a SimpleXMLElement object
+     * Parse the XML data feed from Foxy to a Transaction object.
      *
-     * @param $encryptedData
-     * @param $decryptedData
      * @throws ValidationException
      */
-    private function parseFeedData($encryptedData)
+    private function parseFeedData(string $encryptedData): void
     {
         $transaction = Transaction::create($encryptedData);
 

@@ -10,70 +10,42 @@ use SilverStripe\ORM\ValidationException;
 use SilverStripe\View\ArrayData;
 
 /**
- * Class Transaction
- * @package Dynamic\Foxy\Parser\Foxy
+ * Parses Foxy.io transaction data from encrypted XML data feed.
  */
 class Transaction
 {
     use Injectable;
     use Configurable;
 
-    /**
-     * @var string Encrypted response from Foxy
-     */
-    private $encrypted_data;
+    private ?string $encrypted_data = null;
+
+    private mixed $transaction = null;
+
+    private ?ArrayData $transaction_data = null;
+
+    private ?ArrayList $discount_data = null;
+
+    private ?ArrayList $product_data = null;
+
+    private ?ArrayList $custom_fields_data = null;
 
     /**
-     * @var "Foxy.io transaction xml record"
-     */
-    private $transaction;
-
-    /**
-     * @var ArrayData
-     */
-    private $transaction_data;
-
-    /**
-     * @var ArrayList
-     */
-    private $discount_data;
-
-    /**
-     * @var ArrayList
-     */
-    private $product_data;
-
-    /**
-     * @var ArrayList
-     */
-    private $custom_fields_data;
-
-    /**
-     * Transaction constructor.
-     * @param $data string encrypted foxy response data from the xml data feed
      * @throws ValidationException
      */
-    public function __construct($data)
+    public function __construct(string $data)
     {
         $this->setEncryptedData($data);
         $this->setTransaction($data);
     }
 
-    /**
-     * @param $data
-     * @return $this
-     */
-    public function setEncryptedData($data)
+    public function setEncryptedData(string $data): static
     {
         $this->encrypted_data = $data;
 
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    public function getEncryptedData()
+    public function getEncryptedData(): ?string
     {
         return $this->encrypted_data;
     }
@@ -81,11 +53,9 @@ class Transaction
     /**
      * Set the decrypted transaction data to use.
      *
-     * @param $data
-     * @return $this
      * @throws ValidationException
      */
-    public function setTransaction($data)
+    public function setTransaction(string $data): static
     {
         $decryptedData = $this->getDecryptedData($data);
 
@@ -105,35 +75,25 @@ class Transaction
 
     /**
      * Check if there is a transaction ID for the given decrypted transaction data.
-     *
-     * @param $transaction
-     * @return bool
      */
-    protected function hasID($transaction)
+    protected function hasID(mixed $transaction): bool
     {
-        return (int)$transaction->id > 0;
+        return (int) $transaction->id > 0;
     }
 
     /**
      * Return the decrypted transaction xml data.
-     *
-     * @return mixed
      */
-    protected function getTransaction()
+    protected function getTransaction(): mixed
     {
         return $this->transaction;
     }
 
     /**
      * Return an ArrayData containing transaction, products and discounts data.
-     *
-     * @return ArrayData
      */
-    public function getParsedTransactionData()
+    public function getParsedTransactionData(): ArrayData
     {
-        /**
-         *
-         */
         return ArrayData::create([
             'transaction' => $this->getTransactionData(),
             'products' => $this->getProductData(),
@@ -144,10 +104,8 @@ class Transaction
 
     /**
      * Set the base transaction data in an ArrayData object.
-     *
-     * @return $this
      */
-    private function setTransactionData()
+    private function setTransactionData(): static
     {
         $this->transaction_data = $this->getObject(
             $this->getTransaction(),
@@ -159,10 +117,8 @@ class Transaction
 
     /**
      * Return base transaction data.
-     *
-     * @return ArrayData
      */
-    protected function getTransactionData()
+    protected function getTransactionData(): ?ArrayData
     {
         if (!$this->transaction_data instanceof ArrayData) {
             $this->setTransactionData();
@@ -173,10 +129,8 @@ class Transaction
 
     /**
      * Return discounts data from Foxy.io xml data feed if any.
-     *
-     * @return ArrayList
      */
-    protected function getDiscountData()
+    protected function getDiscountData(): ArrayList
     {
         if (!$this->discount_data instanceof ArrayList) {
             $this->setDiscountData();
@@ -187,10 +141,8 @@ class Transaction
 
     /**
      * Set an ArrayList with possible discount data as ArrayData objects.
-     *
-     * @return $this
      */
-    protected function setDiscountData()
+    protected function setDiscountData(): static
     {
         $discounts = $this->getTransaction()->discounts;
         $discountsList = ArrayList::create();
@@ -206,10 +158,8 @@ class Transaction
 
     /**
      * Return transaction_details data from Foxy.io xml data feed if any.
-     *
-     * @return ArrayList
      */
-    protected function getProductData()
+    protected function getProductData(): ArrayList
     {
         if (!$this->product_data instanceof ArrayList) {
             $this->setProductData();
@@ -220,10 +170,8 @@ class Transaction
 
     /**
      * Set an ArrayList with possible transaction_detail data as ArrayData objects.
-     *
-     * @return $this
      */
-    protected function setProductData()
+    protected function setProductData(): static
     {
         $details = $this->getTransaction()->transaction_details->transaction_detail;
         $detailsList = ArrayList::create();
@@ -244,11 +192,8 @@ class Transaction
 
     /**
      * Returns an ArrayList containing possible transaction_detail_option data as ArrayData objects.
-     *
-     * @param $data
-     * @return ArrayList
      */
-    protected function getProductOptions($data)
+    protected function getProductOptions(mixed $data): ArrayList
     {
         $options = ArrayList::create();
 
@@ -259,10 +204,7 @@ class Transaction
         return $options;
     }
 
-    /**
-     * @return ArrayList
-     */
-    protected function getCustomFieldsData()
+    protected function getCustomFieldsData(): ArrayList
     {
         if (!$this->custom_fields_data instanceof ArrayList) {
             $this->setCustomFieldsData();
@@ -271,10 +213,7 @@ class Transaction
         return $this->custom_fields_data;
     }
 
-    /**
-     * @return $this
-     */
-    protected function setCustomFieldsData()
+    protected function setCustomFieldsData(): static
     {
         $customFields = $this->getTransaction()->custom_fields;
         $customFieldsList = ArrayList::create();
@@ -289,36 +228,32 @@ class Transaction
         }
 
         $this->custom_fields_data = $customFieldsList;
+
         return $this;
     }
 
     /**
-     * Returns an ArrayData object based on the given iterable data and a key/val config array. Used
-     * to type hint data from the Foxy.io xml data feed.
-     *
-     * @param $data
-     * @param array $config
-     * @return ArrayData
+     * Returns an ArrayData object based on the given iterable data and a key/val config array.
      */
-    protected function getObject($data, $config = [])
+    protected function getObject(mixed $data, array $config = []): ArrayData
     {
         $dataArray = [];
 
         foreach ($config as $name => $type) {
             switch ($type) {
                 case 'int':
-                    $dataArray[$name] = (int)$data->{$name};
+                    $dataArray[$name] = (int) $data->{$name};
                     break;
                 case 'float':
-                    $dataArray[$name] = (float)$data->{$name};
+                    $dataArray[$name] = (float) $data->{$name};
                     break;
                 case 'bool':
                 case 'boolean':
-                    $dataArray[$name] = (bool)$data->{$name};
+                    $dataArray[$name] = (bool) $data->{$name};
                     break;
                 case 'string':
                 default:
-                    $dataArray[$name] = (string)$data->{$name};
+                    $dataArray[$name] = (string) $data->{$name};
                     break;
             }
         }
@@ -326,20 +261,15 @@ class Transaction
         return ArrayData::create($dataArray);
     }
 
-    /**
-     * @return bool
-     */
-    public function exists()
+    public function exists(): bool
     {
         return $this->getTransaction() != false && !empty($this->getTransaction());
     }
 
     /**
-     * @param $data
-     * @return \SimpleXMLElement
-     * @throws \SilverStripe\ORM\ValidationException
+     * @throws ValidationException
      */
-    private function getDecryptedData($data)
+    private function getDecryptedData(string $data): \SimpleXMLElement
     {
         $helper = new FoxyHelper();
 

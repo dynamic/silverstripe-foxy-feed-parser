@@ -17,24 +17,17 @@ use SilverStripe\Security\Member;
 use SilverStripe\Security\PasswordEncryptor;
 
 /**
- * Class FoxyDataGeneratorController
- * @package Dynamic\Foxy\Parser\Controller
+ * Controller for generating test Foxy data feeds for development/testing.
  */
 class FoxyDataGeneratorController extends Controller
 {
-    /**
-     * @var array
-     */
-    private static $allowed_actions = [
+    private static array $allowed_actions = [
         'index',
         'xml',
         'encryptedXML',
     ];
 
-    /**
-     * @var array
-     */
-    private static $data = [
+    private static array $data = [
         "TransactionDate" => "now",
         "OrderID" => "auto",
         "Email" => "auto",
@@ -47,7 +40,7 @@ class FoxyDataGeneratorController extends Controller
      * @throws \SilverStripe\ORM\ValidationException
      * @throws \SilverStripe\Security\PasswordEncryptor_NotFoundException
      */
-    public function index()
+    public function index(): void
     {
         $rules = Director::config()->get('rules');
         $rule = array_search(FoxyController::class, $rules);
@@ -82,7 +75,7 @@ class FoxyDataGeneratorController extends Controller
     /**
      * @throws \SilverStripe\Security\PasswordEncryptor_NotFoundException
      */
-    private function updateConfig()
+    private function updateConfig(): void
     {
         $data = Config::inst()->get(self::class, 'data');
         $transactionDate = $data['TransactionDate'];
@@ -134,10 +127,7 @@ class FoxyDataGeneratorController extends Controller
         }
     }
 
-    /**
-     * @return string
-     */
-    private function generateEmail()
+    private function generateEmail(): string
     {
         $emails = Member::get()->filter([
             'Email:EndsWith' => '@example.com',
@@ -158,10 +148,7 @@ class FoxyDataGeneratorController extends Controller
         return 'example0@example.com';
     }
 
-    /**
-     * @return array
-     */
-    private function generateOrderDetail()
+    private function generateOrderDetail(): array
     {
         return [
             'Title' => 'foo',
@@ -188,10 +175,7 @@ class FoxyDataGeneratorController extends Controller
         ];
     }
 
-    /**
-     * @return bool
-     */
-    public function getTestProduct()
+    public function getTestProduct(): int|false
     {
         $pages = SiteTree::get();
         foreach ($pages as $page) {
@@ -204,10 +188,9 @@ class FoxyDataGeneratorController extends Controller
     }
 
     /**
-     * @return mixed|string
      * @throws \SilverStripe\Security\PasswordEncryptor_NotFoundException
      */
-    public function xml()
+    public function xml(): string
     {
         $this->updateConfig();
 
@@ -221,11 +204,10 @@ class FoxyDataGeneratorController extends Controller
     }
 
     /**
-     * @return string
      * @throws \SilverStripe\ORM\ValidationException
      * @throws \SilverStripe\Security\PasswordEncryptor_NotFoundException
      */
-    public function encryptedXML()
+    public function encryptedXML(): string
     {
         $helper = new FoxyHelper();
 
