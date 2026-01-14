@@ -7,8 +7,7 @@ use Dynamic\Foxy\Model\FoxyHelper;
 use Dynamic\Foxy\Model\Variation;
 use Dynamic\Foxy\Parser\Foxy\Transaction;
 use Dynamic\Foxy\Parser\Tests\Controller\DataTestController;
-use Dynamic\Foxy\Parser\Tests\FoxyXMLFeedFactory;
-use Dynamic\Foxy\Parser\Tests\Product\FoxyFeedTestProduct;
+use Dynamic\Foxy\Parser\Tests\Factory\FoxyXMLFeedFactory;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\ORM\ArrayList;
@@ -28,18 +27,42 @@ class TransactionTest extends FunctionalTest
     /**
      * @var array
      */
+    /**
+     * @var array
+     */
     protected static $extra_dataobjects = [
-        FoxyFeedTestProduct::class,
+        // FoxyFeedTestProduct::class, // Removed to avoid manifest issues in vendor context
     ];
 
     /**
      *
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
-        Config::modify()->set(Variation::class, 'has_one', ['Product' => FoxyFeedTestProduct::class]);
+        // Use Page with Shippable extension instead of custom test object
+        Page::add_extension(Shippable::class);
+        Config::modify()->set(Variation::class, 'has_one', ['Product' => Page::class]);
+    }
+
+    /**
+     * Helper to avoid manifest issues in vendor tests
+     */
+    protected function getItemPath($filename)
+    {
+        // Check relative to module root (CI context) 
+        if (file_exists(__DIR__ . '/../' . basename($filename))) {
+            return __DIR__ . '/../' . basename($filename);
+        }
+        
+        // Check vendor path (Local DDEV context)
+        $vendorPath = \SilverStripe\Control\Director::baseFolder() . '/vendor/dynamic/silverstripe-foxy-feed-parser/tests/' . basename($filename);
+        if (file_exists($vendorPath)) {
+            return $vendorPath;
+        }
+
+        return $filename;
     }
 
     /**
@@ -87,7 +110,7 @@ class TransactionTest extends FunctionalTest
     /**
      * @throws \Exception
      */
-    public static function setUpBeforeClass()
+    public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
 

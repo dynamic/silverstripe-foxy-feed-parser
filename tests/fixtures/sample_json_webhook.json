@@ -1,0 +1,79 @@
+{
+    "id": 12345,
+    "store_id": 1,
+    "is_test": true,
+    "transaction_date": "2026-01-13T12:00:00-0600",
+    "customer_id": 100,
+    "customer_first_name": "John",
+    "customer_last_name": "Doe",
+    "customer_email": "john.doe@example.com",
+    "customer_phone": "555-123-4567",
+    "customer_address1": "123 Main St",
+    "customer_city": "Anytown",
+    "customer_state": "WI",
+    "customer_postal_code": "53000",
+    "customer_country": "US",
+    "shipping_first_name": "John",
+    "shipping_last_name": "Doe",
+    "shipping_address1": "123 Main St",
+    "shipping_city": "Anytown",
+    "shipping_state": "WI",
+    "shipping_postal_code": "53000",
+    "shipping_country": "US",
+    "total_item_price": 99.99,
+    "total_tax": 8.50,
+    "total_shipping": 5.00,
+    "total_order": 113.49,
+    "receipt_url": "https://foxy.io/receipt/12345",
+    "status": "completed",
+    "_links": {
+        "self": {
+            "href": "https://api.foxy.io/transactions/12345"
+        }
+    },
+    "_embedded": {
+        "fx:items": [
+            {
+                "id": 1,
+                "name": "Test Product",
+                "quantity": 2,
+                "price": 49.99,
+                "code": "TEST-001",
+                "weight": 1.5,
+                "category_code": "DEFAULT",
+                "delivery_type": "shipped",
+                "_embedded": {
+                    "fx:item_options": [
+                        {
+                            "name": "Color",
+                            "value": "Blue",
+                            "price_mod": 0,
+                            "weight_mod": 0
+                        },
+                        {
+                            "name": "Size",
+                            "value": "Large",
+                            "price_mod": 5.00,
+                            "weight_mod": 0.5
+                        }
+                    ]
+                }
+            }
+        ],
+        "fx:discounts": [
+            {
+                "code": "SAVE10",
+                "name": "10% Off Promotion",
+                "amount": -10.00,
+                "display": "$10.00 off"
+            }
+        ],
+        "fx:custom_fields": [
+            {
+                "name": "gift_message",
+                "value": "Happy Birthday!",
+                "is_hidden": false
+            }
+        ]
+    }
+}

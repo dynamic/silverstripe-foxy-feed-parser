@@ -1,6 +1,6 @@
 <?php
 
-namespace Dynamic\Foxy\Parser\Tests;
+namespace Dynamic\Foxy\Parser\Tests\Factory;
 
 use Dynamic\Foxy\Model\FoxyHelper;
 use SilverStripe\Control\Controller;
